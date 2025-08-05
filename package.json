@@ -1,0 +1,8 @@
+{
+	"name": "bandwidth-scrapper",
+	"version": "1.0.0",
+	"main": "index.js",
+	"author": "davidcastel",
+	"license": "MIT",
+	"type": "module"
+}
