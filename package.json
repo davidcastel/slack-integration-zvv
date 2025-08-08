@@ -1,8 +1,23 @@
 {
 	"name": "bandwidth-scrapper",
 	"version": "1.0.0",
-	"main": "index.js",
+	"main": "src/index.js",
 	"author": "davidcastel",
 	"license": "MIT",
-	"type": "module"
+	"type": "module",
+	"scripts": {
+		"build": "tsc",
+		"start": "node dist/index.js",
+		"dev": "ts-node src/index.js"
+	},
+	"devDependencies": {
+		"@slack/web-api": "^7.9.3",
+		"@types/node": "^24.2.0",
+		"typescript": "^5.9.2"
+	},
+	"dependencies": {
+		"axios": "^1.11.0",
+		"dotenv": "^17.2.1",
+		"winston": "^3.17.0"
+	}
 }

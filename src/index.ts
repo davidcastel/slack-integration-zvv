@@ -1,0 +1,171 @@
+import { WebClient } from "@slack/web-api";
+import "dotenv/config";
+
+import type SlackChannel from "./interface/Channel/SlackChannel.interface.js";
+import type ProcessedMessage from "./interface/Message/ProcessedMessage.interface.js";
+import type SlackHistoryResponse from "./interface/History/SlackHistoryResponse.interface.js";
+import type SlackPermalinkResponse from "./interface/Permalink/SlackPermalinkResponse.interface.js";
+// import type UserInfo from "./interface/User/UserInfo.interface.js";
+// import type SlackUserResponse from "./interface/User/SlackUserResponse.interface.js";
+
+const TOKEN: string | undefined = process.env["SLACK_APP_TOKEN"];
+const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
+const SEARCH_PATTERN: string = process.env["SEARCH_PATTERN"] || "";
+const DAYS_BACK: number = Number(process.env["DAYS_BACK"]);
+
+const web = new WebClient(TOKEN);
+
+const GetChannelId = async (channelName: string): Promise<string | null> => {
+	try {
+		channelName = channelName.replace(/^#/, "");
+
+		const response = (await web.conversations.list({
+			types: "private_channel",
+			limit: 3,
+			exclude_archived: true,
+		})) as { channels: SlackChannel[] };
+
+		const channel = response.channels.find((ch) => ch.name === channelName);
+
+		if (!channel) {
+			console.log(`Channel ${channelName} was not found`);
+			return null;
+		}
+
+		return channel.id;
+	} catch (error) {
+		console.log(`Error getting Channel ID: `, error);
+		return null;
+	}
+};
+
+const FetchMessages = async (
+	channelId: string,
+	oldestTimestamp: number
+): Promise<ProcessedMessage[]> => {
+	const messages: ProcessedMessage[] = [];
+	let cursor: string | undefined = "";
+
+	try {
+		do {
+			const response = (await web.conversations.history({
+				channel: channelId,
+				oldest: oldestTimestamp.toString(),
+				limit: 5,
+				cursor,
+			})) as SlackHistoryResponse;
+
+			for (const message of response.messages) {
+				if (!message.text) continue;
+				if (
+					SEARCH_PATTERN &&
+					!message.text
+						.toLowerCase()
+						.includes(SEARCH_PATTERN.toLowerCase())
+				)
+					continue;
+
+				const permalink = await GetMessagePermalink(
+					channelId,
+					message.ts
+				);
+
+				messages.push({
+					timestamp: message.ts,
+					user: message.user || "Unknown",
+					text: message.text,
+					channel: channelId,
+					permalink,
+				});
+			}
+
+			cursor = response.response_metadata?.next_cursor;
+		} while (cursor);
+	} catch (error) {
+		console.log(`Error fetching messages: ${error}`);
+	}
+
+	return messages;
+};
+
+const GetMessagePermalink = async (
+	channelId: string,
+	messageTs: string
+): Promise<string> => {
+	try {
+		const response = (await web.chat.getPermalink({
+			channel: channelId,
+			message_ts: messageTs,
+		})) as SlackPermalinkResponse;
+
+		return response.permalink;
+	} catch (error) {
+		return `https://slack.com/archives/${channelId}/p${messageTs.replace(
+			".",
+			""
+		)}`;
+	}
+};
+
+// const GetUserInfo = async (userId: string): Promise<UserInfo> => {
+// 	let generatedUserInfo: UserInfo;
+
+// 	try {
+// 		const response = (await web.users.info({
+// 			user: userId,
+// 		})) as SlackUserResponse;
+
+// 		const user = response.user;
+
+// 		generatedUserInfo = {
+// 			name: user.real_name || user.name || "Unknown",
+// 			email: user.profile?.email || "",
+// 			displayName: user.profile?.display_name || "",
+// 		};
+// 	} catch (error) {
+// 		generatedUserInfo = {
+// 			name: "Unknown",
+// 			email: "",
+// 			displayName: "",
+// 		};
+// 	}
+
+// 	return generatedUserInfo;
+// };
+
+const run = async (): Promise<void> => {
+	try {
+		console.log(`Starting bandwidth message scraping ...`);
+
+		const endTime = new Date();
+		const startTime = new Date(
+			endTime.getTime() - DAYS_BACK * 24 * 60 * 60 * 1000
+		);
+		const oldestTimestampe = Math.floor(startTime.getTime() / 1000);
+
+		console.log(
+			`Searching for messages from ${startTime.toISOString()} to ${endTime.toISOString()}`
+		);
+		console.log(`Channel: #${SLACK_CHANNEL_NAME}`);
+		console.log(`Search Pattern: '${SEARCH_PATTERN}'`);
+
+		const channelId = await GetChannelId(SLACK_CHANNEL_NAME);
+		if (!channelId)
+			throw new Error(`Could not find channel: ${SLACK_CHANNEL_NAME}`);
+
+		const messages = await FetchMessages(channelId, oldestTimestampe);
+		console.log(`Found ${messages.length} matching messages`);
+
+		if (messages.length === 0) {
+			console.log("No messages found matching criteria");
+			return;
+		}
+
+		console.log(messages);
+	} catch (error) {
+		console.log("Script failed", error);
+		process.exit(1);
+	}
+};
+
+run();

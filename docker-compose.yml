@@ -1,0 +1,23 @@
+services:
+    # Development service with hot reload
+    dev:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: bandwidth-updater-hot-reload
+        environment:
+            - NODE_ENV=development
+            - SLACK_APP_TOKEN=${SLACK_BOT_TOKEN}
+            - SLACK_CHANNEL_NAME=${SLACK_CHANNEL_NAME:-general}
+            - SEARCH_PATTERN=${SEARCH_PATTERN:-}
+            - DAYS_BACK=${DAYS_BACK:-7}
+        volumes:
+            - ./src:/app/src
+            - ./dist:/app/dist
+            - /app/node_modules
+        command: yarn dev
+        working_dir: /app
+        profiles:
+            - hot-reload
+        stdin_open: true
+        tty: true

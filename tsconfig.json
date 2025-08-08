@@ -1,0 +1,63 @@
+{
+	"compilerOptions": {
+		// File Layout
+		// "rootDir": "./src",
+		// "outDir": "./dist",
+
+		// Environment Settings
+		// See also https://aka.ms/tsconfig/module
+		"module": "nodenext",
+		"target": "esnext",
+		"types": ["node"],
+
+		// Other Outputs
+		"sourceMap": true,
+		"declaration": true,
+		"declarationMap": true,
+
+		// Stricter Typechecking Options
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+
+		// Style Options
+		// "noImplicitReturns": true,
+		// "noImplicitOverride": true,
+		// "noUnusedLocals": true,
+		// "noUnusedParameters": true,
+		// "noFallthroughCasesInSwitch": true,
+		// "noPropertyAccessFromIndexSignature": true,
+		"noImplicitAny": true /* Raise error on expressions and declarations with an implied 'any' type. */,
+		"noImplicitReturns": true /* Report error when not all code paths in function return a value. */,
+		"noUnusedLocals": true /* Report errors on unused locals. */,
+		"noUnusedParameters": false /* Report errors on unused parameters. */,
+		"noImplicitOverride": true,
+		"noPropertyAccessFromIndexSignature": true /* Disallow property access on index signatures. This is a breaking change from TypeScript 3.0. */,
+
+		// Recommended Options
+		"strict": true,
+		"jsx": "react-jsx",
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+		"noUncheckedSideEffectImports": true,
+		"moduleDetection": "force",
+		"skipLibCheck": true,
+		"removeComments": true,
+		"resolveJsonModule": true /* Include modules imported with .json extension. */,
+		"allowSyntheticDefaultImports": true /* Allow default imports from modules with no default export. This does not affect code emit, just typechecking. */,
+		"experimentalDecorators": true /* Enables experimental support for ES7 decorators. */,
+		"emitDecoratorMetadata": true /* Enables experimental support for emitting type metadata for decorators. */,
+
+		// Visit https://aka.ms/tsconfig to read more about this file
+		"lib": [
+			"esnext"
+		] /* Specify library files to be included in the compilation. */,
+		"outDir": "./dist" /* Redirect output structure to the directory. */,
+		"rootDir": "./src" /* Specify the root directory of input files. Use to control the output directory structure with --outDir. */,
+		"esModuleInterop": true /* Enables emit interoperability between CommonJS and ES Modules via creation of namespace objects for all imports. Implies 'allowSyntheticDefaultImports'. */,
+		"forceConsistentCasingInFileNames": true /* Disallow inconsistently-cased references to the same file. */
+	},
+	/* Specify files to include in compilation. */
+	"include": ["src/**/*.ts"],
+	/* Specify files to exclude from compilation. */
+	"exclude": ["node_modules", "dist"]
+}
