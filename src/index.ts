@@ -5,10 +5,9 @@ import type SlackChannel from "./interface/Channel/SlackChannel.interface.js";
 import type ProcessedMessage from "./interface/Message/ProcessedMessage.interface.js";
 import type SlackHistoryResponse from "./interface/History/SlackHistoryResponse.interface.js";
 import type SlackPermalinkResponse from "./interface/Permalink/SlackPermalinkResponse.interface.js";
-// import type UserInfo from "./interface/User/UserInfo.interface.js";
-// import type SlackUserResponse from "./interface/User/SlackUserResponse.interface.js";
+import type SlackMessageBlock from "./interface/Message/SlackMessageBlock.interface.js";
 
-const TOKEN: string | undefined = process.env["SLACK_APP_TOKEN"];
+const TOKEN: string | undefined = process.env["SLACK_BOT_TOKEN"];
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
 const SEARCH_PATTERN: string = process.env["SEARCH_PATTERN"] || "";
 const DAYS_BACK: number = Number(process.env["DAYS_BACK"]);
@@ -20,8 +19,8 @@ const GetChannelId = async (channelName: string): Promise<string | null> => {
 		channelName = channelName.replace(/^#/, "");
 
 		const response = (await web.conversations.list({
-			types: "private_channel",
-			limit: 3,
+			types: "public_channel,private_channel",
+			limit: 100,
 			exclude_archived: true,
 		})) as { channels: SlackChannel[] };
 
@@ -57,6 +56,7 @@ const FetchMessages = async (
 
 			for (const message of response.messages) {
 				if (!message.text) continue;
+				if (!message.blocks) continue;
 				if (
 					SEARCH_PATTERN &&
 					!message.text
@@ -70,12 +70,17 @@ const FetchMessages = async (
 					message.ts
 				);
 
+				const simplePollResponse: string = await GetSimplePollResponses(
+					message.blocks
+				);
+
 				messages.push({
 					timestamp: message.ts,
 					user: message.user || "Unknown",
 					text: message.text,
 					channel: channelId,
 					permalink,
+					blocks: simplePollResponse,
 				});
 			}
 
@@ -86,6 +91,25 @@ const FetchMessages = async (
 	}
 
 	return messages;
+};
+
+const GetSimplePollResponses = async (
+	messageBlocks: SlackMessageBlock[]
+): Promise<string> => {
+	let finalString: string;
+
+	try {
+		if (messageBlocks.length === 0)
+			throw new Error("No Slack Message block passed");
+
+		const MESSAGE: string = messageBlocks[0]?.text?.text || "";
+		const RESULTS: string = messageBlocks[2]?.text?.text || "";
+
+		finalString = `${MESSAGE}---${RESULTS}`;
+	} catch (error) {
+		finalString = "ERROR";
+	}
+	return finalString;
 };
 
 const GetMessagePermalink = async (
@@ -135,7 +159,7 @@ const GetMessagePermalink = async (
 
 const run = async (): Promise<void> => {
 	try {
-		console.log(`Starting bandwidth message scraping ...`);
+		console.log(`Starting bandwidth message updater ...`);
 
 		const endTime = new Date();
 		const startTime = new Date(

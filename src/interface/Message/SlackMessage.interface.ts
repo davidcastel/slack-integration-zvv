@@ -3,4 +3,9 @@ export default interface SlackMessage {
 	user: string;
 	text: string;
 	ts: string;
+	blocks?: {
+		type: string;
+		block_id: string;
+		text?: any;
+	}[];
 }
