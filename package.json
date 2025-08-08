@@ -8,16 +8,20 @@
 	"scripts": {
 		"build": "tsc",
 		"start": "node dist/index.js",
-		"dev": "ts-node src/index.js"
+		"dev": "ts-node src/index.ts"
 	},
 	"devDependencies": {
 		"@slack/web-api": "^7.9.3",
 		"@types/node": "^24.2.0",
+		"ts-node": "^10.9.2",
 		"typescript": "^5.9.2"
 	},
 	"dependencies": {
 		"axios": "^1.11.0",
 		"dotenv": "^17.2.1",
 		"winston": "^3.17.0"
+	},
+	"ts-node": {
+		"esm": true
 	}
 }
