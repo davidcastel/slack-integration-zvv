@@ -6,6 +6,8 @@ import type ProcessedMessage from "./interface/Slack/Message/ProcessedMessage.in
 import type SlackHistoryResponse from "./interface/Slack/History/SlackHistoryResponse.interface.js";
 import type SlackPermalinkResponse from "./interface/Slack/Permalink/SlackPermalinkResponse.interface.js";
 import type SlackMessageBlock from "./interface/Slack/Message/SlackMessageBlock.interface.js";
+// import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
+// import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
 
 const TOKEN: string | undefined = process.env["SLACK_BOT_TOKEN"];
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
@@ -131,6 +133,34 @@ const GetMessagePermalink = async (
 	}
 };
 
+const ParseSimplePollResponse = async (
+	block: string
+): Promise<Record<number, string[]>> => {
+	let pollResponse: Record<number, string[]> = {};
+
+	const regex =
+		/\*(\d)\*(?: \(.*?\))?\s*`\d`\n+([^]*?)?(?=\n\*(\d)\*|---|$)/gs;
+
+	for (const match of block.matchAll(regex)) {
+		const key = Number(match[1]);
+		const userStrings = match[2]?.trim() || "";
+
+		const users = userStrings
+			?.split(",")
+			.map((s) => s.trim())
+			.filter((s) => s.startsWith("<@") && s.endsWith(">"));
+
+		pollResponse[key] = users;
+	}
+
+	const lastOptionRegex = /\*5\*(?: \(.*?\))?\s*`\d`/g;
+	if (lastOptionRegex.test(block) && !pollResponse[5]) {
+		pollResponse[5] = [];
+	}
+
+	return pollResponse;
+};
+
 // const GetUserInfo = async (userId: string): Promise<UserInfo> => {
 // 	let generatedUserInfo: UserInfo;
 
@@ -184,8 +214,13 @@ const run = async (): Promise<void> => {
 			console.log("No messages found matching criteria");
 			return;
 		}
+		if (!messages[0]?.blocks)
+			throw new Error("blocks were not accounted for");
 
 		console.log(messages);
+
+		const data = await ParseSimplePollResponse(messages[0]?.blocks);
+		console.log(data);
 	} catch (error) {
 		console.log("Script failed", error);
 		process.exit(1);
