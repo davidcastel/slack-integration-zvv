@@ -1,11 +1,11 @@
 import { WebClient } from "@slack/web-api";
 import "dotenv/config";
 
-import type SlackChannel from "./interface/Channel/SlackChannel.interface.js";
-import type ProcessedMessage from "./interface/Message/ProcessedMessage.interface.js";
-import type SlackHistoryResponse from "./interface/History/SlackHistoryResponse.interface.js";
-import type SlackPermalinkResponse from "./interface/Permalink/SlackPermalinkResponse.interface.js";
-import type SlackMessageBlock from "./interface/Message/SlackMessageBlock.interface.js";
+import type SlackChannel from "./interface/Slack/Channel/SlackChannel.interface.js";
+import type ProcessedMessage from "./interface/Slack/Message/ProcessedMessage.interface.js";
+import type SlackHistoryResponse from "./interface/Slack/History/SlackHistoryResponse.interface.js";
+import type SlackPermalinkResponse from "./interface/Slack/Permalink/SlackPermalinkResponse.interface.js";
+import type SlackMessageBlock from "./interface/Slack/Message/SlackMessageBlock.interface.js";
 
 const TOKEN: string | undefined = process.env["SLACK_BOT_TOKEN"];
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
