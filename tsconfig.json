@@ -54,7 +54,13 @@
 		"outDir": "./dist" /* Redirect output structure to the directory. */,
 		"rootDir": "./src" /* Specify the root directory of input files. Use to control the output directory structure with --outDir. */,
 		"esModuleInterop": true /* Enables emit interoperability between CommonJS and ES Modules via creation of namespace objects for all imports. Implies 'allowSyntheticDefaultImports'. */,
-		"forceConsistentCasingInFileNames": true /* Disallow inconsistently-cased references to the same file. */
+		"forceConsistentCasingInFileNames": true /* Disallow inconsistently-cased references to the same file. */,
+		"baseUrl": "./src",
+		"paths": {
+			"@interface/*": ["./interface/*"],
+			"@type/*": ["./type/*"],
+			"@utils/*": ["./utils/*"]
+		}
 	},
 	/* Specify files to include in compilation. */
 	"include": ["src/**/*.ts"],

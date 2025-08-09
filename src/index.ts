@@ -1,16 +1,16 @@
 import { WebClient } from "@slack/web-api";
 import "dotenv/config";
 
-import type ProcessedMessage from "./interface/Slack/Message/ProcessedMessage.interface.js";
-import type SlackHistoryResponse from "./interface/Slack/History/SlackHistoryResponse.interface.js";
-import type SlackMessageBlock from "./interface/Slack/Message/SlackMessageBlock.interface.js";
-import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
-import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
-import type SlackConversationsResopnse from "./interface/Slack/Channel/SlackConversationsResponse.interface.js";
-import type SlackUser from "./interface/Slack/User/SlackUser.interface.js";
+import type ProcessedMessage from "@interface/Slack/Message/ProcessedMessage.interface.js";
+import type SlackHistoryResponse from "@interface/Slack/History/SlackHistoryResponse.interface.js";
+import type SlackMessageBlock from "@interface/Slack/Message/SlackMessageBlock.interface.js";
+import type UserInfo from "@interface/Slack/User/UserInfo.interface.js";
+import type SlackUserResponse from "@interface/Slack/User/SlackUserResponse.interface.js";
+import type SlackConversationsResopnse from "@interface/Slack/Channel/SlackConversationsResponse.interface.js";
+import type SlackUser from "@interface/Slack/User/SlackUser.interface.js";
 
-import type { SlackPollResponse } from "./types/SlackPollResponse.type.js";
-import type { SlackUserResponseDictionary } from "./types/SlackUserResponseDictionary.type.js";
+import type { SlackPollResponse } from "@type/SlackPollResponse.type.js";
+import type { SlackUserResponseDictionary } from "@type/SlackUserResponseDictionary.type.js";
 
 const TOKEN: string = process.env["SLACK_BOT_TOKEN"] || "";
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
@@ -18,7 +18,7 @@ const SEARCH_PATTERN: string = process.env["SEARCH_PATTERN"] || "";
 const DAYS_BACK: number = Number(process.env["DAYS_BACK"]);
 const EMAIL_SUFIX: string = process.env["EMAIL_SUFIX"] || "";
 
-const web = new WebClient(TOKEN);
+const web: WebClient = new WebClient(TOKEN);
 
 const GetChannelId = async (channelName: string): Promise<string | null> => {
 	try {
