@@ -96,15 +96,19 @@ const GetSimplePollResponses = async (
 	let finalString: string;
 
 	try {
-		if (messageBlocks.length === 0)
+		if (messageBlocks.length === 0 && !messageBlocks)
 			throw new Error("No Slack Message block passed");
+		if (!messageBlocks[0]?.text?.text || !messageBlocks[2]?.text?.text)
+			throw new Error(
+				"Required text fields are missing in the message block."
+			);
 
-		const MESSAGE: string = messageBlocks[0]?.text?.text || "";
-		const RESULTS: string = messageBlocks[2]?.text?.text || "";
+		const MESSAGE: string = messageBlocks[0]?.text?.text;
+		const RESULTS: string = messageBlocks[2]?.text?.text;
 
 		finalString = `${MESSAGE} --- ${RESULTS}`;
 	} catch (error) {
-		finalString = "ERROR";
+		finalString = `ERROR: ${error}`;
 	}
 	return finalString;
 };
