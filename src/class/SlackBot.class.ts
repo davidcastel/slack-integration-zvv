@@ -6,6 +6,8 @@ import web from "@middleware/SlackApi.js";
 
 import type SlackConversationsResopnse from "@interface/Slack/Channel/SlackConversationsResponse.interface.js";
 import type SlackChannel from "@interface/Slack/Channel/SlackChannel.interface.js";
+import type ProcessedMessage from "@interface/Slack/Message/ProcessedMessage.interface.js";
+import type SlackHistoryResponse from "@interface/Slack/History/SlackHistoryResponse.interface.js";
 
 class SlackBot {
 	private slackClient: WebClient;
@@ -60,5 +62,55 @@ class SlackBot {
 		} catch (err) {
 			return null;
 		}
+	};
+
+	private FetchMessage = async (
+		channelId: string,
+		oldestTimestamp: number
+	): Promise<ProcessedMessage[]> => {
+		const messages: ProcessedMessage[] = [];
+		let cursor: string | undefined = "";
+
+		try {
+			do {
+				const response: SlackHistoryResponse =
+					(await this.slackClient.conversations.history({
+						channel: channelId,
+						oldest: oldestTimestamp.toString(),
+						limit: 5,
+						cursor,
+					})) as SlackHistoryResponse;
+
+				for (const message of response.messages) {
+					if (!message.text) continue;
+					if (!message.blocks) continue;
+					if (
+						this.searchPattern &&
+						!message.text
+							.toLowerCase()
+							.includes(this.searchPattern.toLowerCase())
+					)
+						continue;
+
+					const POLL_RESPONSE: string = await GetSimplePollResponse(
+						message.blocks
+					);
+
+					messages.push({
+						timestamp: message.ts,
+						user: message.user || "Unknown",
+						text: message.text,
+						channel: channelId,
+						blocks: POLL_RESPONSE,
+					});
+				}
+
+				cursor = response.response_metadata?.next_cursor;
+			} while (cursor);
+		} catch (err) {
+			console.error("Error fetching messages: ", err);
+		}
+
+		return messages;
 	};
 }
