@@ -7,6 +7,7 @@ import type SlackMessageBlock from "./interface/Slack/Message/SlackMessageBlock.
 import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
 import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
 import type SlackConversationsResopnse from "./interface/Slack/Channel/SlackConversationsResponse.interface.js";
+import type SlackUser from "./interface/Slack/User/SlackUser.interface.js";
 
 import type { SlackPollResponse } from "./types/SlackPollResponse.type.js";
 
@@ -147,11 +148,11 @@ const GetUserInfo = async (userId: string): Promise<UserInfo> => {
 	let generatedUserInfo: UserInfo;
 
 	try {
-		const response = (await web.users.info({
+		const response: SlackUserResponse = (await web.users.info({
 			user: userId,
 		})) as SlackUserResponse;
 
-		const user = response.user;
+		const user: SlackUser = response.user;
 
 		if (!user.name || !user.real_name) throw new Error("Name not found");
 
