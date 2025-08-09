@@ -195,11 +195,11 @@ const run = async (): Promise<void> => {
 	try {
 		console.log(`Starting bandwidth message updater ...`);
 
-		const endTime = new Date();
-		const startTime = new Date(
+		const endTime: Date = new Date();
+		const startTime: Date = new Date(
 			endTime.getTime() - DAYS_BACK * 24 * 60 * 60 * 1000
 		);
-		const oldestTimestampe = Math.floor(startTime.getTime() / 1000);
+		const oldestTimestampe: number = Math.floor(startTime.getTime() / 1000);
 
 		console.log(
 			`Searching for messages from ${startTime.toISOString()} to ${endTime.toISOString()}`
@@ -207,11 +207,14 @@ const run = async (): Promise<void> => {
 		console.log(`Channel: #${SLACK_CHANNEL_NAME}`);
 		console.log(`Search Pattern: '${SEARCH_PATTERN}'`);
 
-		const channelId = await GetChannelId(SLACK_CHANNEL_NAME);
+		const channelId: string | null = await GetChannelId(SLACK_CHANNEL_NAME);
 		if (!channelId)
 			throw new Error(`Could not find channel: ${SLACK_CHANNEL_NAME}`);
 
-		const messages = await FetchMessages(channelId, oldestTimestampe);
+		const messages: ProcessedMessage[] = await FetchMessages(
+			channelId,
+			oldestTimestampe
+		);
 		console.log(`Found ${messages.length} matching messages`);
 
 		if (messages.length === 0) {
@@ -221,7 +224,9 @@ const run = async (): Promise<void> => {
 		if (!messages[0]?.blocks)
 			throw new Error("blocks were not accounted for");
 
-		const data = await ParseSimplePollResponse(messages[0]?.blocks);
+		const data: SlackPollResponse = await ParseSimplePollResponse(
+			messages[0]?.blocks
+		);
 
 		const detailedResults: SlackUserResponseDictionary =
 			await TransformSlackIdsToObjects(data);
