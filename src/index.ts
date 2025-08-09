@@ -10,6 +10,7 @@ import type SlackConversationsResopnse from "./interface/Slack/Channel/SlackConv
 import type SlackUser from "./interface/Slack/User/SlackUser.interface.js";
 
 import type { SlackPollResponse } from "./types/SlackPollResponse.type.js";
+import type { SlackUserResponseDictionary } from "./types/SlackUserResponseDictionary.type.js";
 
 const TOKEN: string = process.env["SLACK_BOT_TOKEN"] || "";
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
@@ -172,17 +173,17 @@ const GetUserInfo = async (userId: string): Promise<UserInfo> => {
 
 const TransformSlackIdsToObjects = async (
 	data: SlackPollResponse
-): Promise<Record<number, UserInfo[]>> => {
-	const detailedResults: Record<number, UserInfo[]> = {};
+): Promise<SlackUserResponseDictionary> => {
+	const detailedResults: SlackUserResponseDictionary = {};
 
 	for (const [keyAsString, userIds] of Object.entries(data)) {
-		const key = Number(keyAsString);
+		const key: number = Number(keyAsString);
 		const usersInfo: UserInfo[] = [];
 
-		const promises = userIds.map((userId) =>
+		const promises: Promise<UserInfo>[] = userIds.map((userId) =>
 			GetUserInfo(userId.slice(2, -1))
 		);
-		const results = await Promise.all(promises);
+		const results: UserInfo[] = await Promise.all(promises);
 
 		usersInfo.push(...results.filter((info) => info));
 		detailedResults[key] = usersInfo;
@@ -222,7 +223,7 @@ const run = async (): Promise<void> => {
 
 		const data = await ParseSimplePollResponse(messages[0]?.blocks);
 
-		const detailedResults: Record<number, UserInfo[]> =
+		const detailedResults: SlackUserResponseDictionary =
 			await TransformSlackIdsToObjects(data);
 
 		console.log(detailedResults);
