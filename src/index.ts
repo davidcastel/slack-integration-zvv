@@ -49,12 +49,13 @@ const FetchMessages = async (
 
 	try {
 		do {
-			const response = (await web.conversations.history({
-				channel: channelId,
-				oldest: oldestTimestamp.toString(),
-				limit: 5,
-				cursor,
-			})) as SlackHistoryResponse;
+			const response: SlackHistoryResponse =
+				(await web.conversations.history({
+					channel: channelId,
+					oldest: oldestTimestamp.toString(),
+					limit: 5,
+					cursor,
+				})) as SlackHistoryResponse;
 
 			for (const message of response.messages) {
 				if (!message.text) continue;
