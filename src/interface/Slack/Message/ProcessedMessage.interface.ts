@@ -3,6 +3,5 @@ export default interface ProcessedMessage {
 	user: string;
 	text: string;
 	channel: string;
-	permalink: string;
 	blocks?: string;
 }

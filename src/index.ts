@@ -4,7 +4,6 @@ import "dotenv/config";
 import type SlackChannel from "./interface/Slack/Channel/SlackChannel.interface.js";
 import type ProcessedMessage from "./interface/Slack/Message/ProcessedMessage.interface.js";
 import type SlackHistoryResponse from "./interface/Slack/History/SlackHistoryResponse.interface.js";
-import type SlackPermalinkResponse from "./interface/Slack/Permalink/SlackPermalinkResponse.interface.js";
 import type SlackMessageBlock from "./interface/Slack/Message/SlackMessageBlock.interface.js";
 import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
 import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
@@ -68,11 +67,6 @@ const FetchMessages = async (
 				)
 					continue;
 
-				const permalink = await GetMessagePermalink(
-					channelId,
-					message.ts
-				);
-
 				const simplePollResponse: string = await GetSimplePollResponses(
 					message.blocks
 				);
@@ -82,7 +76,6 @@ const FetchMessages = async (
 					user: message.user || "Unknown",
 					text: message.text,
 					channel: channelId,
-					permalink,
 					blocks: simplePollResponse,
 				});
 			}
@@ -113,25 +106,6 @@ const GetSimplePollResponses = async (
 		finalString = "ERROR";
 	}
 	return finalString;
-};
-
-const GetMessagePermalink = async (
-	channelId: string,
-	messageTs: string
-): Promise<string> => {
-	try {
-		const response = (await web.chat.getPermalink({
-			channel: channelId,
-			message_ts: messageTs,
-		})) as SlackPermalinkResponse;
-
-		return response.permalink;
-	} catch (error) {
-		return `https://slack.com/archives/${channelId}/p${messageTs.replace(
-			".",
-			""
-		)}`;
-	}
 };
 
 const ParseSimplePollResponse = async (
