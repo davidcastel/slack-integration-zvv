@@ -27,9 +27,18 @@ class SlackBot {
 		}
 
 		this.slackClient = web;
-		this.channelName = process.env["SLACK_CHANNEL_NAME"] || "";
+		this.channelName = (process.env["SLACK_CHANNEL_NAME"] || "").replace(
+			/^#/,
+			""
+		);
 		this.searchPattern = process.env["SEARCH_PATTERN"] || "";
 		this.emailSufix = process.env["EMAIL_SUFIX"] || "";
 		this.daysBack = Number(process.env["DAYS_BACK"]);
 	}
+
+	private GetSlackClient = () => this.slackClient;
+	private GetChannelName = () => this.channelName;
+	private GetSearchPattern = () => this.searchPattern;
+	private GetDaysBack = () => this.daysBack;
+	private GetEmailSufix = () => this.emailSufix;
 }
