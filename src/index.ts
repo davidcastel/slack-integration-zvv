@@ -6,13 +6,14 @@ import type ProcessedMessage from "./interface/Slack/Message/ProcessedMessage.in
 import type SlackHistoryResponse from "./interface/Slack/History/SlackHistoryResponse.interface.js";
 import type SlackPermalinkResponse from "./interface/Slack/Permalink/SlackPermalinkResponse.interface.js";
 import type SlackMessageBlock from "./interface/Slack/Message/SlackMessageBlock.interface.js";
-// import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
-// import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
+import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
+import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
 
 const TOKEN: string | undefined = process.env["SLACK_BOT_TOKEN"];
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
 const SEARCH_PATTERN: string = process.env["SEARCH_PATTERN"] || "";
 const DAYS_BACK: number = Number(process.env["DAYS_BACK"]);
+const EMAIL_SUFIX: string = process.env["EMAIL_SUFIX"] || "";
 
 const web = new WebClient(TOKEN);
 
@@ -107,7 +108,7 @@ const GetSimplePollResponses = async (
 		const MESSAGE: string = messageBlocks[0]?.text?.text || "";
 		const RESULTS: string = messageBlocks[2]?.text?.text || "";
 
-		finalString = `${MESSAGE}---${RESULTS}`;
+		finalString = `${MESSAGE} --- ${RESULTS}`;
 	} catch (error) {
 		finalString = "ERROR";
 	}
@@ -161,31 +162,51 @@ const ParseSimplePollResponse = async (
 	return pollResponse;
 };
 
-// const GetUserInfo = async (userId: string): Promise<UserInfo> => {
-// 	let generatedUserInfo: UserInfo;
+const GetUserInfo = async (userId: string): Promise<UserInfo> => {
+	let generatedUserInfo: UserInfo;
 
-// 	try {
-// 		const response = (await web.users.info({
-// 			user: userId,
-// 		})) as SlackUserResponse;
+	try {
+		const response = (await web.users.info({
+			user: userId,
+		})) as SlackUserResponse;
 
-// 		const user = response.user;
+		const user = response.user;
 
-// 		generatedUserInfo = {
-// 			name: user.real_name || user.name || "Unknown",
-// 			email: user.profile?.email || "",
-// 			displayName: user.profile?.display_name || "",
-// 		};
-// 	} catch (error) {
-// 		generatedUserInfo = {
-// 			name: "Unknown",
-// 			email: "",
-// 			displayName: "",
-// 		};
-// 	}
+		if (!user.name || !user.real_name) throw new Error("Name not found");
 
-// 	return generatedUserInfo;
-// };
+		generatedUserInfo = {
+			name: user.real_name,
+			email: `${user.name}@${EMAIL_SUFIX}.com`,
+		};
+	} catch (error) {
+		generatedUserInfo = {
+			name: "Unknown",
+			email: "",
+		};
+	}
+
+	return generatedUserInfo;
+};
+
+const TransformSlackIdsToObjects = async (
+	data: Record<number, string[]>
+): Promise<Record<number, UserInfo[]>> => {
+	const detailedResults: Record<number, UserInfo[]> = {};
+
+	for (const [keyAsString, userIds] of Object.entries(data)) {
+		const key = Number(keyAsString);
+		const usersInfo: UserInfo[] = [];
+
+		const promises = userIds.map((userId) =>
+			GetUserInfo(userId.slice(2, -1))
+		);
+		const results = await Promise.all(promises);
+
+		usersInfo.push(...results.filter((info) => info));
+		detailedResults[key] = usersInfo;
+	}
+	return detailedResults;
+};
 
 const run = async (): Promise<void> => {
 	try {
@@ -217,10 +238,12 @@ const run = async (): Promise<void> => {
 		if (!messages[0]?.blocks)
 			throw new Error("blocks were not accounted for");
 
-		console.log(messages);
-
 		const data = await ParseSimplePollResponse(messages[0]?.blocks);
-		console.log(data);
+
+		const detailedResults: Record<number, UserInfo[]> =
+			await TransformSlackIdsToObjects(data);
+
+		console.log(detailedResults);
 	} catch (error) {
 		console.log("Script failed", error);
 		process.exit(1);
