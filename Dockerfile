@@ -21,8 +21,8 @@ COPY . .
 RUN yarn build
 
 # Create non-root user for security
-RUN addgroup -g 1000 scraper && \
-    adduser -D -s /bin/sh -u 1000 -G scraper scraper && \
+RUN addgroup scraper && \
+    adduser -D -s /bin/sh -G scraper scraper && \
     chown -R scraper:scraper /app
 
 USER scraper
