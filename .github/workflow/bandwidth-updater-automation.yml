@@ -1,0 +1,83 @@
+name: Slack Message Scraper
+
+on:
+    schedule:
+        # Run every Monday at 9:00 AM UTC (adjust as needed)
+        - cron: "0 9 * * 1"
+    workflow_dispatch: # Allow manual triggering
+
+jobs:
+    scrape-slack:
+        runs-on: ubuntu-latest
+
+        strategy:
+            matrix:
+                node-version: [20]
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js ${{ matrix.node-version }}
+              uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ matrix.node-version }}
+                  cache: "yarn"
+
+            - name: Install dependencies
+              run: yarn install --frozen-lockfile
+
+            - name: Type check
+              run: yarn type-check
+
+            - name: Lint code
+              run: yarn lint
+
+            - name: Build application
+              run: yarn build
+
+            - name: Run Slack scraper
+              env:
+                  SLACK_APP_TOKEN: ${{ secrets.SLACK_APP_TOKEN }}
+                  SLACK_CHANNEL_NAME: ${{ vars.SLACK_CHANNEL_NAME || 'general' }}
+                  SEARCH_PATTERN: ${{ vars.SEARCH_PATTERN || '' }}
+                  DAYS_BACK: ${{ vars.DAYS_BACK || '7' }}
+                  EMAIL_SUFIX: ${{ vars.EMAIL_SUFIX || '@gmail.com' }}
+                  NODE_ENV: production
+              run: yarn start
+
+            - name: Upload build artifacts
+              if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: build-artifacts
+                  path: |
+                      dist/
+                      *.log
+                  retention-days: 7
+
+            - name: Upload logs on failure
+              if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: scraper-logs
+                  path: |
+                      *.log
+                      /tmp/*.log
+                  retention-days: 7
+
+    # Optional: Run tests if you add them
+    # test:
+    #   runs-on: ubuntu-latest
+    #   strategy:
+    #     matrix:
+    #       node-version: [18, 20]
+    #   steps:
+    #   - uses: actions/checkout@v4
+    #   - name: Setup Node.js ${{ matrix.node-version }}
+    #     uses: actions/setup-node@v4
+    #     with:
+    #       node-version: ${{ matrix.node-version }}
+    #       cache: 'yarn'
+    #   - run: yarn install --frozen-lockfile
+    #   - run: yarn test
