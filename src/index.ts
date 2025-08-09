@@ -8,6 +8,8 @@ import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
 import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
 import type SlackConversationsResopnse from "./interface/Slack/Channel/SlackConversationsResponse.interface.js";
 
+import type { SlackPollResponse } from "./types/SlackPollResponse.type.js";
+
 const TOKEN: string = process.env["SLACK_BOT_TOKEN"] || "";
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
 const SEARCH_PATTERN: string = process.env["SEARCH_PATTERN"] || "";
@@ -115,17 +117,17 @@ const GetSimplePollResponses = async (
 
 const ParseSimplePollResponse = async (
 	block: string
-): Promise<Record<number, string[]>> => {
-	let pollResponse: Record<number, string[]> = {};
+): Promise<SlackPollResponse> => {
+	let pollResponse: SlackPollResponse = {};
 
-	const regex =
+	const regex: RegExp =
 		/\*(\d)\*(?: \(.*?\))?\s*`\d`\n+([^]*?)?(?=\n\*(\d)\*|---|$)/gs;
 
 	for (const match of block.matchAll(regex)) {
-		const key = Number(match[1]);
-		const userStrings = match[2]?.trim() || "";
+		const key: number = Number(match[1]);
+		const userStrings: string = match[2]?.trim() || "";
 
-		const users = userStrings
+		const users: string[] = userStrings
 			?.split(",")
 			.map((s) => s.trim())
 			.filter((s) => s.startsWith("<@") && s.endsWith(">"));
@@ -133,7 +135,7 @@ const ParseSimplePollResponse = async (
 		pollResponse[key] = users;
 	}
 
-	const lastOptionRegex = /\*5\*(?: \(.*?\))?\s*`\d`/g;
+	const lastOptionRegex: RegExp = /\*5\*(?: \(.*?\))?\s*`\d`/g;
 	if (lastOptionRegex.test(block) && !pollResponse[5]) {
 		pollResponse[5] = [];
 	}
@@ -168,7 +170,7 @@ const GetUserInfo = async (userId: string): Promise<UserInfo> => {
 };
 
 const TransformSlackIdsToObjects = async (
-	data: Record<number, string[]>
+	data: SlackPollResponse
 ): Promise<Record<number, UserInfo[]>> => {
 	const detailedResults: Record<number, UserInfo[]> = {};
 
