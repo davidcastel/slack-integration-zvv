@@ -1,7 +1,11 @@
 import "dotenv/config";
 
-import web from "@middleware/SlackApi.js";
 import type { WebClient } from "@slack/web-api";
+
+import web from "@middleware/SlackApi.js";
+
+import type SlackConversationsResopnse from "@interface/Slack/Channel/SlackConversationsResponse.interface.js";
+import type SlackChannel from "@interface/Slack/Channel/SlackChannel.interface.js";
 
 class SlackBot {
 	private slackClient: WebClient;
@@ -36,9 +40,25 @@ class SlackBot {
 		this.daysBack = Number(process.env["DAYS_BACK"]);
 	}
 
-	private GetSlackClient = () => this.slackClient;
-	private GetChannelName = () => this.channelName;
-	private GetSearchPattern = () => this.searchPattern;
-	private GetDaysBack = () => this.daysBack;
-	private GetEmailSufix = () => this.emailSufix;
+	private GetChannelId = async (): Promise<string | null> => {
+		try {
+			const response: SlackConversationsResopnse =
+				(await this.slackClient.conversations.list({
+					types: "private_channel",
+					limit: 100,
+					exclude_archived: true,
+				})) as SlackConversationsResopnse;
+
+			const channel: SlackChannel | undefined = response.channels.find(
+				(ch) => ch.name === this.channelName
+			);
+
+			if (!channel)
+				throw new Error(`Channel ${this.channelName} was not found`);
+
+			return channel.id;
+		} catch (err) {
+			return null;
+		}
+	};
 }
