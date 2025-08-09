@@ -1,0 +1,65 @@
+import tsEslint from '@typescript-eslint/eslint-plugin';
+import tsParser from '@typescript-eslint/parser';
+import js from '@eslint/js';
+
+export default [
+	// Base ESLint recommended rules
+	js.configs.recommended,
+	
+	// Configuration for TypeScript files
+	{
+		files: ['src/**/*.ts'],
+		languageOptions: {
+			parser: tsParser,
+			parserOptions: {
+				ecmaVersion: 2020,
+				sourceType: 'module',
+				project: './tsconfig.json',
+			},
+			globals: {
+				node: true,
+				es6: true,
+			},
+		},
+		plugins: {
+			'@typescript-eslint': tsEslint,
+		},
+		rules: {
+			// TypeScript ESLint recommended rules
+			...tsEslint.configs.recommended.rules,
+			...tsEslint.configs['recommended-requiring-type-checking'].rules,
+			
+			// TypeScript specific rules
+			'@typescript-eslint/no-unused-vars': [
+				'error',
+				{ argsIgnorePattern: '^_' },
+			],
+			'@typescript-eslint/explicit-function-return-type': 'error',
+			'@typescript-eslint/no-explicit-any': 'warn',
+			'@typescript-eslint/no-non-null-assertion': 'warn',
+			'@typescript-eslint/prefer-nullish-coalescing': 'error',
+			'@typescript-eslint/prefer-optional-chain': 'error',
+			'@typescript-eslint/no-floating-promises': 'error',
+
+			// General rules
+			'no-console': 'warn',
+			'prefer-const': 'error',
+			'no-var': 'error',
+			'object-shorthand': 'error',
+			'prefer-arrow-callback': 'error',
+			'prefer-template': 'error',
+			'template-curly-spacing': 'error',
+			'arrow-spacing': 'error',
+			'comma-dangle': ['error', 'never'],
+			'quotes': ['error', 'single'],
+			'semi': ['error', 'always'],
+			'indent': ['error', 2],
+			'max-len': ['error', { code: 120 }],
+		},
+	},
+	
+	// Global ignores
+	{
+		ignores: ['dist/', 'node_modules/', 'eslint.config.js'],
+	},
+];

@@ -8,11 +8,17 @@
 	"scripts": {
 		"build": "tsc",
 		"start": "node dist/index.js",
-		"dev": "node --loader ts-node/esm src/index.ts"
+		"dev": "node --loader ts-node/esm src/index.ts",
+		"lint": "eslint src/**/*.ts",
+		"lint:fix": "eslint src/**/*.ts --fix"
 	},
 	"devDependencies": {
+		"@eslint/js": "^9.33.0",
 		"@slack/web-api": "^7.9.3",
 		"@types/node": "^24.2.0",
+		"@typescript-eslint/eslint-plugin": "^8.39.0",
+		"@typescript-eslint/parser": "^8.39.0",
+		"eslint": "^9.33.0",
 		"ts-node": "^10.9.2",
 		"typescript": "^5.9.2"
 	},
