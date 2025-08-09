@@ -1,14 +1,14 @@
 import { WebClient } from "@slack/web-api";
 import "dotenv/config";
 
-import type SlackChannel from "./interface/Slack/Channel/SlackChannel.interface.js";
 import type ProcessedMessage from "./interface/Slack/Message/ProcessedMessage.interface.js";
 import type SlackHistoryResponse from "./interface/Slack/History/SlackHistoryResponse.interface.js";
 import type SlackMessageBlock from "./interface/Slack/Message/SlackMessageBlock.interface.js";
 import type UserInfo from "./interface/Slack/User/UserInfo.interface.js";
 import type SlackUserResponse from "./interface/Slack/User/SlackUserResponse.interface.js";
+import type SlackConversationsResopnse from "./interface/Slack/Channel/SlackConversationsResponse.interface.js";
 
-const TOKEN: string | undefined = process.env["SLACK_BOT_TOKEN"];
+const TOKEN: string = process.env["SLACK_BOT_TOKEN"] || "";
 const SLACK_CHANNEL_NAME: string = process.env["SLACK_CHANNEL_NAME"] || "";
 const SEARCH_PATTERN: string = process.env["SEARCH_PATTERN"] || "";
 const DAYS_BACK: number = Number(process.env["DAYS_BACK"]);
@@ -20,22 +20,22 @@ const GetChannelId = async (channelName: string): Promise<string | null> => {
 	try {
 		channelName = channelName.replace(/^#/, "");
 
-		const response = (await web.conversations.list({
-			types: "public_channel,private_channel",
-			limit: 100,
-			exclude_archived: true,
-		})) as { channels: SlackChannel[] };
+		const response: SlackConversationsResopnse =
+			(await web.conversations.list({
+				types: "public_channel,private_channel",
+				limit: 100,
+				exclude_archived: true,
+			})) as SlackConversationsResopnse;
 
-		const channel = response.channels.find((ch) => ch.name === channelName);
+		const channel =
+			response.channels.find((ch) => ch.name === channelName) ||
+			undefined;
 
-		if (!channel) {
-			console.log(`Channel ${channelName} was not found`);
-			return null;
-		}
+		if (!channel) throw new Error(`Channel ${channelName} was not found`);
 
 		return channel.id;
 	} catch (error) {
-		console.log(`Error getting Channel ID: `, error);
+		console.log(`Error getting Channel: `, error);
 		return null;
 	}
 };
