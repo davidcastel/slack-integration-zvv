@@ -10,6 +10,9 @@ import type ProcessedMessage from "@interface/Slack/Message/ProcessedMessage.int
 import type SlackHistoryResponse from "@interface/Slack/History/SlackHistoryResponse.interface.js";
 import type SlackMessageBlock from "@interface/Slack/Message/SlackMessageBlock.interface.js";
 import type { SlackPollResponse } from "@type/SlackPollResponse.type.js";
+import type UserInfo from "@interface/Slack/User/UserInfo.interface.js";
+import type SlackUserResponse from "@interface/Slack/User/SlackUserResponse.interface.js";
+import type SlackUser from "@interface/Slack/User/SlackUser.interface.js";
 
 class SlackBot {
 	private slackClient: WebClient;
@@ -165,5 +168,33 @@ class SlackBot {
 		}
 
 		return pollResponse;
+	};
+
+	private GetUserInfo = async (userId: string): Promise<UserInfo> => {
+		let generatedUserInfo: UserInfo;
+
+		try {
+			const response: SlackUserResponse =
+				(await this.slackClient.users.info({
+					user: userId,
+				})) as SlackUserResponse;
+
+			const user: SlackUser = response.user;
+
+			if (!user.name || !user.real_name)
+				throw new Error("Name not found");
+
+			generatedUserInfo = {
+				name: user.real_name,
+				email: `${user.name}@${this.emailSufix}.com`,
+			};
+		} catch (err) {
+			generatedUserInfo = {
+				name: "Unknown",
+				email: "",
+			};
+		}
+
+		return generatedUserInfo;
 	};
 }
