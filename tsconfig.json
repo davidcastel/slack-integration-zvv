@@ -59,7 +59,8 @@
 		"paths": {
 			"@interface/*": ["./interface/*"],
 			"@type/*": ["./type/*"],
-			"@utils/*": ["./utils/*"]
+			"@utils/*": ["./utils/*"],
+			"@middleware/*": ["./middleware/*"]
 		}
 	},
 	/* Specify files to include in compilation. */
