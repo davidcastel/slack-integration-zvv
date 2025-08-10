@@ -9,6 +9,7 @@ import type SlackChannel from "@interface/Slack/Channel/SlackChannel.interface.j
 import type ProcessedMessage from "@interface/Slack/Message/ProcessedMessage.interface.js";
 import type SlackHistoryResponse from "@interface/Slack/History/SlackHistoryResponse.interface.js";
 import type SlackMessageBlock from "@interface/Slack/Message/SlackMessageBlock.interface.js";
+import type { SlackPollResponse } from "@type/SlackPollResponse.type.js";
 
 class SlackBot {
 	private slackClient: WebClient;
@@ -136,5 +137,33 @@ class SlackBot {
 		}
 
 		return finalString;
+	};
+
+	private ParseSimplePollResponse = async (
+		block: string
+	): Promise<SlackPollResponse> => {
+		let pollResponse: SlackPollResponse = {};
+
+		const regex: RegExp =
+			/\*(\d)\*(?: \(.*?\))?\s*`\d`\n+([^]*?)?(?=\n\*(\d)\*|---|$)/gs;
+
+		for (const match of block.matchAll(regex)) {
+			const key: number = Number(match[1]);
+			const usersString: string = match[2]?.trim() || "";
+
+			const users: string[] = usersString
+				?.split(",")
+				.map((s) => s.trim())
+				.filter((s) => s.startsWith("<@") && s.endsWith(">"));
+
+			pollResponse[key] = users;
+		}
+
+		const lastOptionRegex: RegExp = /\*5\*(?: \(.*?\))?\s*`\d`/g;
+		if (lastOptionRegex.test(block) && !pollResponse[5]) {
+			pollResponse[5] = [];
+		}
+
+		return pollResponse;
 	};
 }
