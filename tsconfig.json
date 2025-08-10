@@ -60,7 +60,8 @@
 			"@interface/*": ["./interface/*"],
 			"@type/*": ["./type/*"],
 			"@utils/*": ["./utils/*"],
-			"@middleware/*": ["./middleware/*"]
+			"@middleware/*": ["./middleware/*"],
+			"@class/*": ["./class/*"]
 		}
 	},
 	/* Specify files to include in compilation. */

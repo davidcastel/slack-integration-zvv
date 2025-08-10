@@ -1,6 +1,7 @@
 import tsEslint from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import stylistic from "@stylistic/eslint-plugin";
+import eslintConfigPrettier from "eslint-config-prettier";
 import js from "@eslint/js";
 
 export default [
@@ -42,7 +43,6 @@ export default [
 			"@typescript-eslint/prefer-nullish-coalescing": "error",
 			"@typescript-eslint/prefer-optional-chain": "error",
 			"@typescript-eslint/no-floating-promises": "error",
-			indent: true,
 
 			// General rules
 			"no-console": "warn",
@@ -68,4 +68,5 @@ export default [
 	{
 		ignores: ["dist/", "node_modules/", "eslint.config.js"],
 	},
+	eslintConfigPrettier,
 ];
