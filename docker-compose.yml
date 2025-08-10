@@ -14,7 +14,7 @@ services:
         volumes:
             - ./src:/app/src
             - ./dist:/app/dist
-        command: yarn dev
+        command: yarn start
         working_dir: /app
         profiles:
             - hot-reload
