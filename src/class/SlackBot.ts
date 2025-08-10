@@ -1,18 +1,21 @@
 import "dotenv/config";
 
 import type { WebClient } from "@slack/web-api";
+import process from "node:process";
+import console from "node:console";
 
-import web from "@middleware/SlackApi.js";
+import web from "../middleware/SlackApi.js";
 
 import type SlackConversationsResopnse from "@interface/Slack/Channel/SlackConversationsResponse.interface.js";
 import type SlackChannel from "@interface/Slack/Channel/SlackChannel.interface.js";
 import type ProcessedMessage from "@interface/Slack/Message/ProcessedMessage.interface.js";
 import type SlackHistoryResponse from "@interface/Slack/History/SlackHistoryResponse.interface.js";
 import type SlackMessageBlock from "@interface/Slack/Message/SlackMessageBlock.interface.js";
-import type { SlackPollResponse } from "@type/SlackPollResponse.type.js";
 import type UserInfo from "@interface/Slack/User/UserInfo.interface.js";
 import type SlackUserResponse from "@interface/Slack/User/SlackUserResponse.interface.js";
 import type SlackUser from "@interface/Slack/User/SlackUser.interface.js";
+
+import type { SlackPollResponse } from "@type/SlackPollResponse.type.js";
 import type { SlackUserResponseDictionary } from "@type/SlackUserResponseDictionary.type.js";
 
 class SlackBot {
@@ -39,12 +42,12 @@ class SlackBot {
 		}
 
 		this.slackClient = web;
-		this.channelName = (process.env["SLACK_CHANNEL_NAME"] || "").replace(
+		this.channelName = (process.env["SLACK_CHANNEL_NAME"] ?? "").replace(
 			/^#/,
 			""
 		);
-		this.searchPattern = process.env["SEARCH_PATTERN"] || "";
-		this.emailSufix = process.env["EMAIL_SUFIX"] || "";
+		this.searchPattern = process.env["SEARCH_PATTERN"] ?? "";
+		this.emailSufix = process.env["EMAIL_SUFIX"] ?? "";
 		this.daysBack = Number(process.env["DAYS_BACK"]);
 	}
 
@@ -73,13 +76,14 @@ class SlackBot {
 				throw new Error("No messages found that match the criteria");
 
 			const pollResponses: SlackPollResponse =
-				await this.ParseSimplePollResponse(messages[0]?.blocks);
+				this.ParseSimplePollResponse(messages[0].blocks);
 
 			const detailedResults: SlackUserResponseDictionary =
 				await this.TransformSlackIdsToObjects(pollResponses);
 
 			console.log(detailedResults);
 		} catch (err) {
+			console.log(err);
 			process.exit(1);
 		}
 	};
@@ -102,6 +106,7 @@ class SlackBot {
 
 			return channel.id;
 		} catch (err) {
+			console.error(err);
 			return null;
 		}
 	};
@@ -134,8 +139,9 @@ class SlackBot {
 					)
 						continue;
 
-					const POLL_RESPONSE: string =
-						await this.GetSimplePollResponse(message.blocks);
+					const POLL_RESPONSE: string = this.GetSimplePollResponse(
+						message.blocks
+					);
 
 					messages.push({
 						timestamp: message.ts,
@@ -155,9 +161,9 @@ class SlackBot {
 		return messages;
 	};
 
-	private GetSimplePollResponse = async (
+	private GetSimplePollResponse = (
 		messageBlocks: SlackMessageBlock[]
-	): Promise<string> => {
+	): string => {
 		let finalString: string;
 
 		try {
@@ -173,23 +179,22 @@ class SlackBot {
 
 			finalString = `${MESSAGE} --- ${RESULTS}`;
 		} catch (err) {
-			finalString = `ERROR: ${err}`;
+			console.error(err);
+			finalString = `ERROR`;
 		}
 
 		return finalString;
 	};
 
-	private ParseSimplePollResponse = async (
-		block: string
-	): Promise<SlackPollResponse> => {
-		let pollResponse: SlackPollResponse = {};
+	private ParseSimplePollResponse = (block: string): SlackPollResponse => {
+		const pollResponse: SlackPollResponse = {};
 
 		const regex: RegExp =
 			/\*(\d)\*(?: \(.*?\))?\s*`\d`\n+([^]*?)?(?=\n\*(\d)\*|---|$)/gs;
 
 		for (const match of block.matchAll(regex)) {
 			const key: number = Number(match[1]);
-			const usersString: string = match[2]?.trim() || "";
+			const usersString: string = match[2]?.trim() ?? "";
 
 			const users: string[] = usersString
 				?.split(",")
@@ -226,6 +231,7 @@ class SlackBot {
 				email: `${user.name}@${this.emailSufix}.com`,
 			};
 		} catch (err) {
+			console.error(err);
 			generatedUserInfo = {
 				name: "Unknown",
 				email: "",
