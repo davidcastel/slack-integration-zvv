@@ -8,6 +8,7 @@ import type SlackConversationsResopnse from "@interface/Slack/Channel/SlackConve
 import type SlackChannel from "@interface/Slack/Channel/SlackChannel.interface.js";
 import type ProcessedMessage from "@interface/Slack/Message/ProcessedMessage.interface.js";
 import type SlackHistoryResponse from "@interface/Slack/History/SlackHistoryResponse.interface.js";
+import type SlackMessageBlock from "@interface/Slack/Message/SlackMessageBlock.interface.js";
 
 class SlackBot {
 	private slackClient: WebClient;
@@ -92,9 +93,8 @@ class SlackBot {
 					)
 						continue;
 
-					const POLL_RESPONSE: string = await GetSimplePollResponse(
-						message.blocks
-					);
+					const POLL_RESPONSE: string =
+						await this.GetSimplePollResponse(message.blocks);
 
 					messages.push({
 						timestamp: message.ts,
@@ -112,5 +112,29 @@ class SlackBot {
 		}
 
 		return messages;
+	};
+
+	private GetSimplePollResponse = async (
+		messageBlocks: SlackMessageBlock[]
+	): Promise<string> => {
+		let finalString: string;
+
+		try {
+			if (messageBlocks.length === 0 && !messageBlocks)
+				throw new Error("No Slack message block passed");
+			if (!messageBlocks[0]?.text?.text || !messageBlocks[2]?.text?.text)
+				throw new Error(
+					"Required text fields are missing in the message block"
+				);
+
+			const MESSAGE: string = messageBlocks[0]?.text?.text;
+			const RESULTS: string = messageBlocks[2]?.text?.text;
+
+			finalString = `${MESSAGE} --- ${RESULTS}`;
+		} catch (err) {
+			finalString = `ERROR: ${err}`;
+		}
+
+		return finalString;
 	};
 }
