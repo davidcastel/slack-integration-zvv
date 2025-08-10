@@ -5,4 +5,4 @@ const main = async (): Promise<void> => {
 	bot.run();
 };
 
-if (require.main === module) main();
+main();

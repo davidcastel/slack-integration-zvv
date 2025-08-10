@@ -4,7 +4,7 @@ import type { WebClient } from "@slack/web-api";
 import process from "node:process";
 import console from "node:console";
 
-import web from "../middleware/SlackApi.js";
+import web from "@middleware/SlackApi.js";
 
 import type SlackConversationsResopnse from "@interface/Slack/Channel/SlackConversationsResponse.interface.js";
 import type SlackChannel from "@interface/Slack/Channel/SlackChannel.interface.js";
