@@ -48,6 +48,42 @@ class SlackBot {
 		this.daysBack = Number(process.env["DAYS_BACK"]);
 	}
 
+	public run = async (): Promise<void> => {
+		try {
+			const endTime: Date = new Date();
+			const startTime: Date = new Date(
+				endTime.getTime() - this.daysBack * 24 * 60 * 60 * 1000
+			);
+
+			const oldestTimestamp: number = Math.floor(
+				startTime.getTime() / 1000
+			);
+
+			const channelId: string | null = await this.GetChannelId();
+
+			if (!channelId)
+				throw new Error(`Could not find channel: #${this.channelName}`);
+
+			const messages: ProcessedMessage[] = await this.FetchMessage(
+				channelId,
+				oldestTimestamp
+			);
+
+			if (messages.length === 0 || !messages[0]?.blocks)
+				throw new Error("No messages found that match the criteria");
+
+			const pollResponses: SlackPollResponse =
+				await this.ParseSimplePollResponse(messages[0]?.blocks);
+
+			const detailedResults: SlackUserResponseDictionary =
+				await this.TransformSlackIdsToObjects(pollResponses);
+
+			console.log(detailedResults);
+		} catch (err) {
+			process.exit(1);
+		}
+	};
+
 	private GetChannelId = async (): Promise<string | null> => {
 		try {
 			const response: SlackConversationsResopnse =
@@ -221,3 +257,5 @@ class SlackBot {
 		return detailedResults;
 	};
 }
+
+export default SlackBot;
