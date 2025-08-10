@@ -13,6 +13,7 @@ import type { SlackPollResponse } from "@type/SlackPollResponse.type.js";
 import type UserInfo from "@interface/Slack/User/UserInfo.interface.js";
 import type SlackUserResponse from "@interface/Slack/User/SlackUserResponse.interface.js";
 import type SlackUser from "@interface/Slack/User/SlackUser.interface.js";
+import type { SlackUserResponseDictionary } from "@type/SlackUserResponseDictionary.type.js";
 
 class SlackBot {
 	private slackClient: WebClient;
@@ -196,5 +197,27 @@ class SlackBot {
 		}
 
 		return generatedUserInfo;
+	};
+
+	private TransformSlackIdsToObjects = async (
+		data: SlackPollResponse
+	): Promise<SlackUserResponseDictionary> => {
+		const detailedResults: SlackUserResponseDictionary = {};
+
+		for (const [keyAsString, userIds] of Object.entries(data)) {
+			const key: number = Number(keyAsString);
+			const usersInfo: UserInfo[] = [];
+
+			const promises: Promise<UserInfo>[] = userIds.map((userId) =>
+				this.GetUserInfo(userId.slice(2, -1))
+			);
+
+			const results: UserInfo[] = await Promise.all(promises);
+
+			usersInfo.push(...results.filter((info) => info));
+			detailedResults[key] = usersInfo;
+		}
+
+		return detailedResults;
 	};
 }
