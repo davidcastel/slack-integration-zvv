@@ -18,6 +18,8 @@ slack-scraper/
 │   └── index.ts                 # Main application entry point
 ├── dist/                        # Compiled JavaScript (auto-generated)
 ├── .github/workflows/           # GitHub Actions automation
+├── tests/
+│   └── setup.ts 				 # Setup tests file
 ├── package.json                 # Dependencies and scripts
 ├── tsconfig.json               # TypeScript configuration
 ├── Dockerfile                  # Development container
@@ -83,13 +85,16 @@ EMAIL_SUFIX=@gmail.com
 #### Option 1: Docker Development (Recommended)
 
 ```bash
-# Build and run once
-docker-compose --profile dev up --build
+# Build
+docker-compose build. --no-cache dev
 
-# Run with hot reload (rebuilds on file changes)
+# Run
+docker-compose up dev
+
+# OPTIONAL: Run with hot reload (rebuilds on file changes)
 docker-compose --profile hot-reload up --build
 
-# Interactive development
+# OPTIONAL: Interactive development
 docker-compose --profile hot-reload run --rm slack-scraper-dev bash
 ```
 
@@ -98,9 +103,6 @@ docker-compose --profile hot-reload run --rm slack-scraper-dev bash
 ```bash
 # Install dependencies
 yarn install
-
-# Development mode (with hot reload)
-yarn dev
 
 # Build and run production
 yarn build
@@ -134,22 +136,20 @@ yarn clean        # Remove dist/ folder
 
 Add these secrets in your GitHub repository settings:
 
-| Secret Name       | Description           | Example        |
-| ----------------- | --------------------- | -------------- |
-| `SLACK_BOT_TOKEN` | Slack bot OAuth token | `xoxb-123...`  |
-| `CODA_API_TOKEN`  | Coda API token        | `abc123...`    |
-| `CODA_DOC_ID`     | Coda document ID      | `_dABC123DEF`  |
-| `CODA_TABLE_ID`   | Coda table ID         | `table-abc123` |
+| Secret Name       | Description           | Example       |
+| ----------------- | --------------------- | ------------- |
+| `SLACK_BOT_TOKEN` | Slack bot OAuth token | `xoxb-123...` |
 
 ### Optional Variables
 
 Configure these repository variables for flexibility:
 
-| Variable Name        | Description            | Default    |
-| -------------------- | ---------------------- | ---------- |
-| `SLACK_CHANNEL_NAME` | Target channel name    | `general`  |
-| `SEARCH_PATTERN`     | Text pattern to search | `` (empty) |
-| `DAYS_BACK`          | Days to look back      | `7`        |
+| Variable Name        | Description            | Default     |
+| -------------------- | ---------------------- | ----------- |
+| `SLACK_CHANNEL_NAME` | Target channel name    | `general`   |
+| `SEARCH_PATTERN`     | Text pattern to search | `` (empty)  |
+| `DAYS_BACK`          | Days to look back      | `7`         |
+| `EMAIL_SUFIX`        | Email sufix            | `gmail.com` |
 
 ### Workflow Schedule
 
@@ -161,12 +161,10 @@ Configure these repository variables for flexibility:
 | Environment Variable | Description           | Default       | Required |
 | -------------------- | --------------------- | ------------- | -------- |
 | `SLACK_BOT_TOKEN`    | Slack bot OAuth token | -             | ✅       |
-| `CODA_API_TOKEN`     | Coda API token        | -             | ✅       |
-| `CODA_DOC_ID`        | Coda document ID      | -             | ✅       |
-| `CODA_TABLE_ID`      | Coda table ID         | -             | ✅       |
 | `SLACK_CHANNEL_NAME` | Target channel name   | `general`     | ❌       |
 | `SEARCH_PATTERN`     | Text pattern filter   | ``            | ❌       |
 | `DAYS_BACK`          | Days to look back     | `7`           | ❌       |
+| `EMAIL_SUFIX`        | Email sufix           | `gmail.com`   | ❌       |
 | `NODE_ENV`           | Environment mode      | `development` | ❌       |
 | `LOG_LEVEL`          | Logging verbosity     | `info`        | ❌       |
 
@@ -193,12 +191,6 @@ Configure these repository variables for flexibility:
 
 -   Verify bot has required OAuth scopes
 -   Confirm bot is installed in workspace
-
-**Coda insertion failed**
-
--   Check table column names match exactly
--   Verify API token has write permissions
--   Ensure document/table IDs are correct
 
 **No messages found**
 
