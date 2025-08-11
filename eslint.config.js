@@ -3,6 +3,7 @@ import tsParser from "@typescript-eslint/parser";
 import stylistic from "@stylistic/eslint-plugin";
 import eslintConfigPrettier from "eslint-config-prettier";
 import js from "@eslint/js";
+import path from "path";
 
 export default [
 	// Base ESLint recommended rules
@@ -10,17 +11,14 @@ export default [
 
 	// Configuration for TypeScript files
 	{
-		files: ["src/**/*.ts"],
+		files: ["src/**/*.ts", "tests/**/*.ts"],
 		languageOptions: {
 			parser: tsParser,
 			parserOptions: {
 				ecmaVersion: 2020,
 				sourceType: "module",
 				project: "./tsconfig.json",
-			},
-			globals: {
-				node: true,
-				es6: true,
+				tsconfigRootDir: path.resolve(__dirname),
 			},
 		},
 		plugins: {
@@ -60,7 +58,12 @@ export default [
 			"max-len": ["error", { code: 120 }],
 
 			// Styling rules
-			"@stylistic/indent": ["error", "tab"],
+			// The `@stylistic/indent` rule handles indentation for all files
+			"@stylistic/indent": ["error", "tab"], // Using tabs spaces for better readability
+			"@stylistic/quotes": ["error", "double"],
+			"@stylistic/semi": ["error", "always"],
+			"@stylistic/comma-dangle": ["error", "never"],
+			"@stylistic/max-len": ["error", { code: 120 }],
 		},
 	},
 
