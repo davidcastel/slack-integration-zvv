@@ -88,7 +88,7 @@ class SlackBot {
 		}
 	};
 
-	private GetChannelId = async (): Promise<string | null> => {
+	protected GetChannelId = async (): Promise<string | null> => {
 		try {
 			const response: SlackConversationsResopnse =
 				(await this.slackClient.conversations.list({
@@ -111,7 +111,7 @@ class SlackBot {
 		}
 	};
 
-	private FetchMessage = async (
+	protected FetchMessage = async (
 		channelId: string,
 		oldestTimestamp: number
 	): Promise<ProcessedMessage[]> => {
@@ -161,7 +161,7 @@ class SlackBot {
 		return messages;
 	};
 
-	private GetSimplePollResponse = (
+	protected GetSimplePollResponse = (
 		messageBlocks: SlackMessageBlock[]
 	): string => {
 		let finalString: string;
@@ -186,7 +186,7 @@ class SlackBot {
 		return finalString;
 	};
 
-	private ParseSimplePollResponse = (block: string): SlackPollResponse => {
+	protected ParseSimplePollResponse = (block: string): SlackPollResponse => {
 		const pollResponse: SlackPollResponse = {};
 
 		const regex: RegExp =
@@ -212,7 +212,7 @@ class SlackBot {
 		return pollResponse;
 	};
 
-	private GetUserInfo = async (userId: string): Promise<UserInfo> => {
+	protected GetUserInfo = async (userId: string): Promise<UserInfo> => {
 		let generatedUserInfo: UserInfo;
 
 		try {
@@ -241,7 +241,7 @@ class SlackBot {
 		return generatedUserInfo;
 	};
 
-	private TransformSlackIdsToObjects = async (
+	protected TransformSlackIdsToObjects = async (
 		data: SlackPollResponse
 	): Promise<SlackUserResponseDictionary> => {
 		const detailedResults: SlackUserResponseDictionary = {};
